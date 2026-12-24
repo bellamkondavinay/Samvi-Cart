@@ -1,0 +1,1 @@
+{"python.analysis.typeCheckingMode":"basic","files.associations":{"**/*.html":"django-html"},"emmet.includeLanguages":{"django-html":"html"}}

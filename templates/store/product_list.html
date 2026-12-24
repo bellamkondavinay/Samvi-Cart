@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Samvi Cart | All products{% endblock %}
+{% block content %}
+<section class="stream-hero">
+  <div><span class="eyebrow">✦ SAMVI CART MARKETPLACE</span>
+    <h1>Find your next<br><em>favourite thing.</em></h1>
+    <p>Browse the complete collection in one place. Scroll, discover and add your favourites to your cart.</p>
+    <a class="stream-cta" href="#all-products">Browse products <b>↓</b></a>
+  </div>
+  <div class="stream-hero-art" aria-hidden="true"><span>✳</span><b>GOOD<br>FINDS<br>LIVE HERE</b></div>
+</section>
+
+<section id="all-products" class="stream-heading">
+  <div><span class="eyebrow">THE SAMVI COLLECTION</span><h2>{% if query %}Search results{% else %}All products{% endif %}</h2>
+  <p>{{ total_shown }} products{% if not query %} · up to 10 picks from each collection{% endif %}</p></div>
+</section>
+
+{% if products %}
+<div class="stream-product-grid">
+  {% for product in products %}
+  <article class="product-card stream-product-card">
+    <a class="product-image-link" href="{% url 'product_detail' product.slug %}" aria-label="View {{ product.name }}">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+      {% else %}
+        <img src="https://loremflickr.com/640/640/{{ product.category.slug|urlencode }}/product?lock={{ product.id }}" alt="{{ product.name }}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/640x640/f4f1eb/333333?text=Samvi+Cart';">
+      {% endif %}
+      <span class="image-badge">SAMVI PICK</span>
+    </a>
+    <div class="product-card-body">
+      <h3><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h3>
+      <div class="product-bottom"><span class="price">₹{{ product.price|floatformat:0 }}</span>{% if product.in_stock %}<span class="stock-dot">In stock</span>{% else %}<span class="out-of-stock">Out of stock</span>{% endif %}</div>
+      <div class="product-actions">
+        {% if product.in_stock %}
+        <form method="post" action="{% url 'cart_add' product.id %}">{% csrf_token %}<input type="hidden" name="quantity" value="1"><button class="add-cart-btn" type="submit">Add to cart</button></form>
+        <form method="post" action="{% url 'cart_add' product.id %}">{% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="next" value="checkout"><button class="buy-now-btn" type="submit">Buy now</button></form>
+        {% else %}<button class="add-cart-btn disabled" disabled>Out of stock</button>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><h3>No products found</h3><p>Try another product name.</p><a class="btn" href="{% url 'product_list' %}">View all products</a></div>
+{% endif %}
+{% endblock %}
